@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santhali Translator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ol+Chiki&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #2d5f4f;
+            --primary-teal: #3a7d70;
+            --secondary-beige: #f5efe6;
+            --secondary-brown: #e8dcc8;
+            --accent-orange: #d97640;
+            --accent-mustard: #c9a65c;
+            --text-dark: #2c2c2c;
+            --text-light: #6b6b6b;
+            --border-light: #e0dbd1;
+            --bg-cream: #faf8f3;
+            --white: #ffffff;
+            --shadow: rgba(45, 95, 79, 0.08);
+            --shadow-hover: rgba(45, 95, 79, 0.15);
+            --success-green: #4a9d7f;
+            --error-red: #c55a5a;
+            --warning-yellow: #d9a640;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            padding: 1.5rem 1rem;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Animated gradient background overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(45, 95, 79, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(58, 125, 112, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(201, 166, 92, 0.15) 0%, transparent 70%);
+            animation: gradientMove 20s ease infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { 
+                background: 
+                    radial-gradient(circle at 20% 30%, rgba(45, 95, 79, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 70%, rgba(58, 125, 112, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 50% 50%, rgba(201, 166, 92, 0.15) 0%, transparent 70%);
+            }
+            50% { 
+                background: 
+                    radial-gradient(circle at 80% 60%, rgba(45, 95, 79, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 20% 40%, rgba(58, 125, 112, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 60% 80%, rgba(201, 166, 92, 0.15) 0%, transparent 70%);
+            }
+        }
+
+        /* Floating words container */
+        .floating-words {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .float-word {
+            position: absolute;
+            font-size: 24px;
+            font-weight: 600;
+            color: rgba(245, 239, 230, 0.2);
+            white-space: nowrap;
+            font-family: 'Noto Sans Ol Chiki', 'Poppins', sans-serif;
+        }
+
+        /* Floating word animations */
+        @keyframes floatWord1 {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(50px) rotate(360deg); opacity: 0; }
+        }
+        
+        @keyframes floatWord2 {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) translateX(-30px) rotate(-360deg); opacity: 0; }
+        }
+        
+        @keyframes floatWord3 {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg) scale(0.8); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) translateX(20px) rotate(180deg) scale(1.2); opacity: 0; }
+        }
+
+        .float-word:nth-child(1) { left: 10%; animation: floatWord1 25s linear infinite; animation-delay: 0s; }
+        .float-word:nth-child(2) { left: 25%; animation: floatWord2 30s linear infinite; animation-delay: 5s; }
+        .float-word:nth-child(3) { left: 40%; animation: floatWord3 28s linear infinite; animation-delay: 2s; }
+        .float-word:nth-child(4) { left: 55%; animation: floatWord1 32s linear infinite; animation-delay: 8s; }
+        .float-word:nth-child(5) { left: 70%; animation: floatWord2 26s linear infinite; animation-delay: 4s; font-size: 32px; }
+        .float-word:nth-child(6) { left: 85%; animation: floatWord3 29s linear infinite; animation-delay: 6s; }
+        .float-word:nth-child(7) { left: 15%; animation: floatWord1 27s linear infinite; animation-delay: 10s; font-size: 28px; }
+        .float-word:nth-child(8) { left: 60%; animation: floatWord2 31s linear infinite; animation-delay: 12s; }
+        .float-word:nth-child(9) { left: 35%; animation: floatWord3 33s linear infinite; animation-delay: 7s; }
+        .float-word:nth-child(10) { left: 75%; animation: floatWord1 24s linear infinite; animation-delay: 3s; }
+
+        /* Particle arrows floating up */
+        .particle {
+            position: fixed;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 12px solid rgba(201, 166, 92, 0.4);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle:nth-child(odd) { 
+            border-bottom-color: rgba(58, 125, 112, 0.35); 
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-800px) translateX(100px) scale(0); opacity: 0; }
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, var(--primary-green), var(--primary-teal), var(--primary-green));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        .santhali-text {
+            font-family: 'Noto Sans Ol Chiki', sans-serif;
+        }
+
+        /* Status Indicators */
+        .api-status {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .api-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.9rem;
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        .api-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .dot.green { background: var(--success-green); }
+        .dot.red { background: var(--error-red); }
+
+        /* Model Selector */
+        .model-selector {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .model-option {
+            padding: 0.5rem 1rem;
+            background: var(--white);
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .model-option:hover {
+            border-color: var(--primary-teal);
+            background: var(--bg-cream);
+        }
+
+        .model-option.active {
+            background: var(--primary-green);
+            color: var(--white);
+            border-color: var(--primary-green);
+        }
+
+        .model-option .model-desc {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            display: block;
+            margin-top: 0.15rem;
+        }
+
+        /* Pipeline */
+        .pipeline {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.4rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+            padding: 0 1rem;
+        }
+
+        .pipeline-step {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.35rem 0.7rem;
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            transition: all 0.15s ease;
+        }
+
+        .pipeline-step.active {
+            background: var(--primary-teal);
+            color: var(--white);
+            border-color: var(--primary-teal);
+            box-shadow: 0 2px 8px var(--shadow-hover);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 2px 8px var(--shadow-hover);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 4px 12px rgba(58, 125, 112, 0.3);
+            }
+        }
+
+        .pipeline-step.completed {
+            background: var(--success-green);
+            color: var(--white);
+            border-color: var(--success-green);
+        }
+
+        .arrow { 
+            color: var(--border-light); 
+            font-size: 0.9rem;
+        }
+
+        /* Main Translator Card */
+        .translator-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 16px var(--shadow);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-light);
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .translator-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .translator-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .translator-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .swap-column { display: none; }
+        }
+
+        /* Text Area Sections */
+        .text-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .text-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lang-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            background: var(--secondary-brown);
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            background: var(--bg-cream);
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-family: 'Poppins', sans-serif;
+            resize: vertical;
+            transition: all 0.15s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-teal);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(58, 125, 112, 0.1);
+        }
+
+        textarea::placeholder {
+            color: #b8b8b8;
+        }
+
+        .output-box {
+            width: 100%;
+            min-height: 180px;
+            background: var(--bg-cream);
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+        }
+
+        .output-box.empty {
+            color: #b8b8b8;
+            font-size: 0.95rem;
+        }
+
+        .romanized-box {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: #f0f7f5;
+            border-left: 3px solid var(--primary-teal);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .romanized-box strong {
+            color: var(--primary-teal);
+            font-weight: 600;
+        }
+
+        /* Swap Column */
+        .swap-column {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 2rem;
+        }
+
+        .swap-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--secondary-beige);
+            border: 1.5px solid var(--border-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 1.1rem;
+        }
+
+        .swap-btn:hover {
+            background: var(--primary-teal);
+            border-color: var(--primary-teal);
+            transform: rotate(180deg);
+        }
+
+        /* Voice Controls */
+        .voice-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .voice-btn {
+            flex: 1;
+            padding: 0.7rem;
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            background: var(--white);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.15s ease;
+            color: var(--text-dark);
+        }
+
+        .voice-btn.record {
+            background: var(--accent-orange);
+            border-color: var(--accent-orange);
+            color: var(--white);
+        }
+
+        .voice-btn.record:hover {
+            background: #c56535;
+            border-color: #c56535;
+        }
+
+        .voice-btn.record.recording {
+            background: var(--error-red);
+            border-color: var(--error-red);
+            animation: recording-pulse 1.5s infinite;
+        }
+
+        @keyframes recording-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        .voice-btn.stop {
+            background: var(--white);
+            border-color: var(--border-light);
+            color: var(--text-dark);
+        }
+
+        .voice-btn.stop:hover {
+            background: var(--bg-cream);
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.85rem 1.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary-green);
+            color: var(--white);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-teal);
+            box-shadow: 0 4px 12px var(--shadow-hover);
+            transform: translateY(-2px) scale(1.02);
+            animation: buttonGlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes buttonGlow {
+            0%, 100% {
+                box-shadow: 0 4px 12px var(--shadow-hover);
+            }
+            50% {
+                box-shadow: 0 6px 20px rgba(45, 95, 79, 0.3);
+            }
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-dark);
+            border: 1.5px solid var(--border-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-cream);
+            border-color: var(--primary-green);
+        }
+
+        .btn-accent {
+            background: var(--accent-mustard);
+            color: var(--white);
+        }
+
+        .btn-accent:hover {
+            background: #b89550;
+        }
+
+        .btn-stop {
+            background: var(--error-red);
+            color: var(--white);
+            display: none;
+        }
+
+        .btn-stop:hover {
+            background: #a84848;
+        }
+
+        .btn-stop.active {
+            display: inline-flex;
+        }
+
+        /* Status Messages */
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            border: 1.5px solid;
+        }
+
+        .status.loading {
+            background: #fef8ed;
+            border-color: var(--warning-yellow);
+            color: #8b6f2e;
+        }
+
+        .status.success {
+            background: #f0f7f5;
+            border-color: var(--success-green);
+            color: #2d6650;
+        }
+
+        .status.error {
+            background: #fef2f2;
+            border-color: var(--error-red);
+            color: #8b3a3a;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(217, 166, 64, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--warning-yellow);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Audio Section */
+        .audio-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px var(--shadow);
+            margin-top: 1.5rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .audio-card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        audio {
+            width: 100%;
+            border-radius: 8px;
+            height: 40px;
+        }
+
+        /* Examples */
+        .examples {
+            margin-top: 0.75rem;
+        }
+
+        .examples-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+
+        .example-btn {
+            padding: 0.3rem 0.7rem;
+            margin: 0.2rem 0.2rem 0.2rem 0;
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            color: var(--text-dark);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.15s ease;
+        }
+
+        .example-btn:hover {
+            background: var(--secondary-beige);
+            border-color: var(--primary-green);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        footer p {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        footer .tagline {
+            font-weight: 500;
+            color: var(--primary-green);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem 0.75rem;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+            }
+
+            .translator-card {
+                padding: 1.5rem;
+            }
+
+            textarea, .output-box {
+                min-height: 150px;
+                font-size: 0.9rem;
+            }
+
+            .btn {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.9rem;
+            }
+
+            .actions {
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .translator-card {
+                padding: 1.25rem;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating translation words animation -->
+    <div class="floating-words">
+        <div class="float-word">Hello → ᱡᱚᱦᱟᱨ</div>
+        <div class="float-word">Welcome → ᱡᱚᱦᱟᱨ</div>
+        <div class="float-word">Language → ᱯᱟᱹᱨᱥᱤ</div>
+        <div class="float-word">Translate → अनुवाद</div>
+        <div class="float-word">ᱥᱟᱱᱛᱟᱲᱤ</div>
+        <div class="float-word">Culture → संस्कृति</div>
+        <div class="float-word">Voice → आवाज़</div>
+        <div class="float-word">ᱚᱞ ᱪᱤᱠᱤ</div>
+        <div class="float-word">Text → ᱚᱞ</div>
+        <div class="float-word">Speech → बोली</div>
+    </div>
+
+    <!-- Floating particles (arrows) -->
+    <div class="particle" style="left: 5%; bottom: 0; animation: particleFloat 15s linear infinite; animation-delay: 0s;"></div>
+    <div class="particle" style="left: 20%; bottom: 0; animation: particleFloat 18s linear infinite; animation-delay: 3s;"></div>
+    <div class="particle" style="left: 35%; bottom: 0; animation: particleFloat 20s linear infinite; animation-delay: 6s;"></div>
+    <div class="particle" style="left: 50%; bottom: 0; animation: particleFloat 16s linear infinite; animation-delay: 2s;"></div>
+    <div class="particle" style="left: 65%; bottom: 0; animation: particleFloat 19s linear infinite; animation-delay: 8s;"></div>
+    <div class="particle" style="left: 80%; bottom: 0; animation: particleFloat 17s linear infinite; animation-delay: 4s;"></div>
+    <div class="particle" style="left: 95%; bottom: 0; animation: particleFloat 21s linear infinite; animation-delay: 10s;"></div>
+
+    <div class="container">
+        <header>
+            <h1>Santhali Translator</h1>
+            <p class="subtitle">ᱥᱟᱱᱛᱟᱲᱤ • Voice & Text Translation for Language Preservation</p>
+        </header>
+
+        <div class="api-status" id="apiStatus">
+            <div class="api-badge">
+                <span class="dot" id="openaiDot"></span>
+                <span>OpenAI Ready</span>
+            </div>
+            <div class="api-badge">
+                <span class="dot" id="sarvamDot"></span>
+                <span>Sarvam TTS Ready</span>
+            </div>
+        </div>
+
+        <div class="model-selector">
+            <div class="model-option active" data-model="openai" onclick="selectModel('openai')">
+                <span>OpenAI GPT-4o</span>
+                <span class="model-desc">API-based • Ol-Chiki</span>
+            </div>
+            <div class="model-option" data-model="olchiki" onclick="selectModel('olchiki')">
+                <span>Ol-Chiki Model</span>
+                <span class="model-desc">Specialized • Free</span>
+            </div>
+            <div class="model-option" data-model="nllb" onclick="selectModel('nllb')">
+                <span>Meta NLLB</span>
+                <span class="model-desc">Open-source • Bengali</span>
+            </div>
+        </div>
+
+        <div class="pipeline" id="pipeline">
+            <div class="pipeline-step" id="step1">🎤 Input</div>
+            <span class="arrow">→</span>
+            <div class="pipeline-step" id="step2">📝 Transcribe</div>
+            <span class="arrow">→</span>
+            <div class="pipeline-step" id="step3">🔄 Translate</div>
+            <span class="arrow">→</span>
+            <div class="pipeline-step" id="step4">ᱚ Santhali</div>
+            <span class="arrow">→</span>
+            <div class="pipeline-step" id="step5">🔊 Speech</div>
+            <span class="arrow">→</span>
+            <div class="pipeline-step" id="step6">✓ Done</div>
+        </div>
+
+        <div class="translator-card">
+            <div class="translator-grid">
+                <!-- Source Language Section -->
+                <div class="text-section">
+                    <div class="text-label">
+                        Source Language
+                        <span class="lang-badge" id="detectedLang">Auto-detect</span>
+                    </div>
+                    <textarea 
+                        id="inputText" 
+                        placeholder="Type in any language or use voice input below..."
+                    >Hello, how are you?</textarea>
+                    
+                    <div class="voice-controls">
+                        <button class="voice-btn record" id="recordBtn" onclick="toggleRecording()">
+                            <span id="recordIcon">🎤</span>
+                            <span id="recordText">Record Voice</span>
+                        </button>
+                        <button class="voice-btn stop" id="stopRecordBtn" onclick="stopRecording()" style="display: none;">
+                            ⏹️ Stop
+                        </button>
+                    </div>
+                    
+                    <div class="examples">
+                        <p class="examples-label">Quick Examples:</p>
+                        <button class="example-btn" onclick="setExample('Hello, how are you?')">English</button>
+                        <button class="example-btn" onclick="setExample('नमस्ते, आप कैसे हैं?')">Hindi</button>
+                        <button class="example-btn" onclick="setExample('আপনি কেমন আছেন?')">Bengali</button>
+                        <button class="example-btn" onclick="setExample('Welcome to our village')">Greeting</button>
+                    </div>
+                </div>
+
+                <!-- Swap Button -->
+                <div class="swap-column">
+                    <button class="swap-btn" title="Swap languages">⇄</button>
+                </div>
+
+                <!-- Santhali Output Section -->
+                <div class="text-section">
+                    <div class="text-label">
+                        <span class="santhali-text">ᱥᱟᱱᱛᱟᱲᱤ</span> Santhali
+                    </div>
+                    <div class="output-box santhali-text empty" id="santhaliOutput">
+                        Translation will appear here...
+                    </div>
+                    <div class="romanized-box" id="romanizedBox" style="display: none;">
+                        <strong>Pronunciation:</strong> <span id="romanizedText"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="translateBtn" onclick="translateText()">
+                Translate
+            </button>
+            <button class="btn btn-primary" id="speakBtn" onclick="generateSpeech()" disabled>
+                🔊 Generate Speech
+            </button>
+            <button class="btn btn-accent" id="processBtn" onclick="processAll()">
+                ⚡ Full Pipeline
+            </button>
+            <button class="btn btn-stop" id="stopBtn" onclick="stopCurrentProcess()">
+                ⏹️ Stop
+            </button>
+            <button class="btn btn-secondary" onclick="clearAll()">
+                Clear
+            </button>
+        </div>
+
+        <div id="statusArea"></div>
+
+        <div class="audio-card" id="audioSection" style="display: none;">
+            <h2>🎧 Audio Output</h2>
+            <audio id="audioPlayer" controls></audio>
+        </div>
+
+        <footer>
+            <p class="tagline">Built for Santhali Language Preservation</p>
+            <p>Version 1.0 • Community Translation Tool</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5002/api';
+        let currentSanthaliText = '';
+        let currentRomanizedText = '';
+        let mediaRecorder = null;
+        let mediaStream = null;
+        let abortController = null;
+        let isProcessing = false;
+        let audioChunks = [];
+        let isRecording = false;
+        let selectedModel = 'openai';
+
+        function selectModel(model) {
+            selectedModel = model;
+            document.querySelectorAll('.model-option').forEach(option => option.classList.remove('active'));
+            const selected = document.querySelector(`[data-model="${model}"]`);
+            if (selected) selected.classList.add('active');
+            showStatus(`Switched to ${model} model`, 'success');
+            setTimeout(clearStatus, 1800);
+        }
+
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                document.getElementById('openaiDot').className = `dot ${data.openai_configured ? 'green' : 'red'}`;
+                document.getElementById('sarvamDot').className = `dot ${data.sarvam_configured ? 'green' : 'red'}`;
+            } catch (error) {
+                document.getElementById('openaiDot').className = 'dot red';
+                document.getElementById('sarvamDot').className = 'dot red';
+            }
+        }
+
+        function setExample(text) {
+            document.getElementById('inputText').value = text;
+            updatePipeline(1);
+        }
+
+        function showStatus(message, type = 'loading') {
+            document.getElementById('statusArea').innerHTML = `
+                <div class="status ${type}">
+                    ${type === 'loading' ? '<span class="spinner"></span> ' : ''}
+                    ${message}
+                </div>
+            `;
+        }
+
+        function clearStatus() {
+            document.getElementById('statusArea').innerHTML = '';
+        }
+
+        function updatePipeline(activeStep) {
+            for (let i = 1; i <= 6; i++) {
+                const step = document.getElementById(`step${i}`);
+                step.classList.remove('active', 'completed');
+                if (i < activeStep) step.classList.add('completed');
+                else if (i === activeStep) step.classList.add('active');
+            }
+        }
+
+        function setProcessing(processing) {
+            isProcessing = processing;
+            const stopBtn = document.getElementById('stopBtn');
+            const translateBtn = document.getElementById('translateBtn');
+            const speakBtn = document.getElementById('speakBtn');
+            const processBtn = document.getElementById('processBtn');
+
+            if (processing) {
+                stopBtn.classList.add('active');
+                translateBtn.disabled = true;
+                speakBtn.disabled = true;
+                processBtn.disabled = true;
+                abortController = new AbortController();
+            } else {
+                stopBtn.classList.remove('active');
+                translateBtn.disabled = false;
+                speakBtn.disabled = !currentSanthaliText;
+                processBtn.disabled = false;
+                abortController = null;
+            }
+        }
+
+        function stopCurrentProcess() {
+            if (abortController) abortController.abort();
+            if (isRecording) stopRecording();
+            setProcessing(false);
+            showStatus('⏹ Process stopped by user', 'error');
+        }
+
+        async function translateText() {
+            const inputText = document.getElementById('inputText').value.trim();
+            if (!inputText) {
+                showStatus('Please enter text before translating', 'error');
+                return;
+            }
+
+            showStatus('🔄 Translating to Santhali...', 'loading');
+            setProcessing(true);
+            updatePipeline(3);
+
+            try {
+                const response = await fetch(`${API_BASE}/translate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: inputText, model: selectedModel }),
+                    signal: abortController?.signal
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    throw new Error(data.error || 'Unknown error');
+                }
+
+                currentSanthaliText = data.translated_text || '';
+                currentRomanizedText = data.romanized_text || '';
+
+                const outputBox = document.getElementById('santhaliOutput');
+                outputBox.textContent = currentSanthaliText || 'No translation returned';
+                outputBox.classList.remove('empty');
+                document.getElementById('detectedLang').textContent = data.source_language || 'English';
+
+                if (currentRomanizedText) {
+                    document.getElementById('romanizedText').textContent = currentRomanizedText;
+                    document.getElementById('romanizedBox').style.display = 'block';
+                } else {
+                    document.getElementById('romanizedBox').style.display = 'none';
+                }
+
+                document.getElementById('speakBtn').disabled = !currentSanthaliText;
+
+                if (data.warning) {
+                    showStatus(`✓ Translation complete (fallback): ${data.warning}`, 'success');
+                } else {
+                    showStatus('✓ Translation complete!', 'success');
+                }
+                updatePipeline(4);
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showStatus('⏹️ Translation stopped', 'error');
+                } else {
+                    showStatus(`❌ Translation failed: ${error.message}`, 'error');
+                }
+            } finally {
+                setProcessing(false);
+            }
+        }
+
+        async function generateSpeech() {
+            if (!currentSanthaliText) {
+                showStatus('Translate text first to generate speech', 'error');
+                return;
+            }
+
+            showStatus('🔊 Generating speech...', 'loading');
+            setProcessing(true);
+            updatePipeline(5);
+
+            try {
+                const response = await fetch(`${API_BASE}/text-to-speech`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: currentSanthaliText, romanized: currentRomanizedText }),
+                    signal: abortController?.signal
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    throw new Error(data.error || 'TTS failed');
+                }
+
+                const audioPlayer = document.getElementById('audioPlayer');
+                audioPlayer.src = `http://localhost:5002${data.audio_url}`;
+                document.getElementById('audioSection').style.display = 'block';
+                await audioPlayer.play().catch(() => {});
+
+                showStatus('✓ Audio generated!', 'success');
+                updatePipeline(6);
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showStatus('⏹️ Speech generation stopped', 'error');
+                } else {
+                    showStatus(`❌ TTS failed: ${error.message}`, 'error');
+                }
+            } finally {
+                setProcessing(false);
+            }
+        }
+
+        async function processAll() {
+            const inputText = document.getElementById('inputText').value.trim();
+            if (!inputText) {
+                showStatus('Please enter some text or use voice input', 'error');
+                return;
+            }
+
+            showStatus('⚡ Running full pipeline...', 'loading');
+            setProcessing(true);
+            updatePipeline(1);
+
+            try {
+                const response = await fetch(`${API_BASE}/process-manuscript`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: inputText, model: selectedModel }),
+                    signal: abortController?.signal
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    throw new Error(data.error || 'Pipeline failed');
+                }
+
+                // Support both shapes: app.py returns {pipeline:{...}}; enhanced returns flat fields.
+                const translatedText = data.translated_text ?? data.pipeline?.step2_translated ?? '';
+                currentSanthaliText = translatedText;
+                currentRomanizedText = data.romanized_text ?? '';
+
+                const outputBox = document.getElementById('santhaliOutput');
+                outputBox.textContent = currentSanthaliText || 'No translation returned';
+                outputBox.classList.remove('empty');
+                document.getElementById('detectedLang').textContent = data.source_language || 'English';
+
+                document.getElementById('speakBtn').disabled = !currentSanthaliText;
+                updatePipeline(4);
+
+                const audioUrl = data.audio_url ?? data.pipeline?.step3_audio_url;
+                if (audioUrl) {
+                    updatePipeline(5);
+                    const audioPlayer = document.getElementById('audioPlayer');
+                    audioPlayer.src = `http://localhost:5002${audioUrl}`;
+                    document.getElementById('audioSection').style.display = 'block';
+                    await audioPlayer.play().catch(() => {});
+                    updatePipeline(6);
+                    showStatus('✓ Full pipeline complete!', 'success');
+                } else {
+                    const warn = data.pipeline?.warning;
+                    showStatus(warn ? `✓ Translation complete (fallback): ${warn}` : '✓ Translation complete (no TTS)', 'success');
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showStatus('⏹️ Pipeline stopped', 'error');
+                } else {
+                    showStatus(`❌ Pipeline failed: ${error.message}`, 'error');
+                }
+            } finally {
+                setProcessing(false);
+            }
+        }
+
+        async function toggleRecording() {
+            if (isRecording) {
+                stopRecording();
+                return;
+            }
+            await startRecording();
+        }
+
+        async function startRecording() {
+            if (!navigator.mediaDevices || !window.MediaRecorder) {
+                showStatus('❌ Voice recording is not supported in this browser', 'error');
+                return;
+            }
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(mediaStream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data && event.data.size > 0) audioChunks.push(event.data);
+                };
+                mediaRecorder.onstop = async () => {
+                    if (audioChunks.length === 0) return;
+                    await transcribeAudio();
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                updatePipeline(1);
+                document.getElementById('recordIcon').textContent = '🔴';
+                document.getElementById('recordText').textContent = 'Recording...';
+                document.getElementById('stopRecordBtn').style.display = 'inline-flex';
+                showStatus('🎤 Listening... click stop when done', 'loading');
+            } catch (error) {
+                showStatus(`❌ Microphone access failed: ${error.message}`, 'error');
+            }
+        }
+
+        function stopRecording() {
+            if (!mediaRecorder || !isRecording) return;
+            mediaRecorder.stop();
+            isRecording = false;
+            document.getElementById('recordIcon').textContent = '🎤';
+            document.getElementById('recordText').textContent = 'Record Voice';
+            document.getElementById('stopRecordBtn').style.display = 'none';
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        async function transcribeAudio() {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'recording.webm');
+            showStatus('📝 Transcribing voice input...', 'loading');
+            setProcessing(true);
+            updatePipeline(2);
+            try {
+                const response = await fetch(`${API_BASE}/speech-to-text`, {
+                    method: 'POST',
+                    body: formData,
+                    signal: abortController?.signal
+                });
+                const data = await response.json();
+                if (!data.success) throw new Error(data.error || 'Transcription failed');
+                document.getElementById('inputText').value = data.text || '';
+                document.getElementById('detectedLang').textContent = data.detected_language || 'Detected';
+                showStatus('✓ Voice transcribed', 'success');
+                updatePipeline(3);
+            } catch (error) {
+                if (error.name === 'AbortError') showStatus('⏹️ Transcription stopped', 'error');
+                else showStatus(`❌ Transcription failed: ${error.message}`, 'error');
+            } finally {
+                setProcessing(false);
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            const outputBox = document.getElementById('santhaliOutput');
+            outputBox.textContent = 'Translation will appear here...';
+            outputBox.classList.add('empty');
+            document.getElementById('romanizedBox').style.display = 'none';
+            document.getElementById('audioSection').style.display = 'none';
+            document.getElementById('speakBtn').disabled = true;
+            document.getElementById('detectedLang').textContent = 'Auto-detect';
+            document.getElementById('recordIcon').textContent = '🎤';
+            document.getElementById('recordText').textContent = 'Record Voice';
+            document.getElementById('stopRecordBtn').style.display = 'none';
+            currentSanthaliText = '';
+            currentRomanizedText = '';
+            clearStatus();
+            updatePipeline(0);
+        }
+
+        checkApiStatus();
+        updatePipeline(0);
+    </script>
+</body>
+</html>
